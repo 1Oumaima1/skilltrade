@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+</head>
+<body>
+<form th:action="/api/auth/register" method="post">
+
+<input type="text" name="noComplet">
+<input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Mot de passe" required>
+    <input type="text" name="ville" placeholder="Ville" required>
+    <select name="role">
+        <option value="CLIENT">Client</option>
+        <option value="PRESTATAIRE">Prestataire</option>
+    </select>
+    <button type="submit">S’inscrire</button>
+</form>
+
+</body>
+</html>
