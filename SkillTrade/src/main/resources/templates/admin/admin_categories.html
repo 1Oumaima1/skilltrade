@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catégories - Admin SkillTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --dark-orange: #5D44F8;
+            --light-orange: #FFD166;
+            --light-bg: #FFF8F0;
+            --card-shadow: 0 4px 12px rgba(151, 119, 204, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--dark-orange));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border-top: 4px solid var(--primary-color);
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+        }
+        
+        .table-custom {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .table-custom thead {
+            background: linear-gradient(90deg, var(--primary-color), #6f42c1);
+            color: white;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid #9777cc;
+            transition: transform 0.3s;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(151, 119, 204, 0.15);
+        }
+        
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #9777cc, #6f42c1);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .category-badge {
+            background-color: #e9d8fd;
+            color: #553c9a;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+        
+        .subcategory-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-left: 3px solid #9777cc;
+        }
+        
+        .trend-up {
+            color: #28a745;
+            font-size: 0.85rem;
+            background-color: rgba(40, 167, 69, 0.1);
+            padding: 3px 8px;
+            border-radius: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">SkillTrade</h3>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/users}">
+                                <i class="bi bi-people"></i> Utilisateurs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/services}">
+                                <i class="bi bi-briefcase"></i> Services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/admin/categories}">
+                                <i class="bi bi-tags"></i> Catégories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/transactions}">
+                                <i class="bi bi-credit-card"></i> Transactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/reports}">
+                                <i class="bi bi-flag"></i> Signalements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/statistiques}">
+                                <i class="bi bi-bar-chart"></i> Statistiques
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/settings}">
+                                <i class="bi bi-gear"></i> Paramètres
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="h3 fw-bold"><i class="bi bi-tags me-2"></i>Gestion des Catégories</h1>
+                            <p class="text-muted mb-0">Organisez les catégories et sous-catégories de services</p>
+                        </div>
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                            <i class="bi bi-plus-circle me-2"></i>Nouvelle catégorie
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">CATÉGORIES</h6>
+                            <h2 th:text="${totalCategories}" class="fw-bold">15</h2>
+                            <div class="mt-2">
+                                <span class="trend-up">+2 ce mois</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">SOUS-CATÉGORIES</h6>
+                            <h2 th:text="${totalSubcategories}" class="fw-bold">42</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">SERVICES ASSOCIÉS</h6>
+                            <h2 th:text="${totalServices}" class="fw-bold">245</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">CATÉGORIES ACTIVES</h6>
+                            <h2 th:text="${activeCategories}" class="fw-bold">12</h2>
+                            <div class="mt-2">
+                                <span class="badge bg-success">80% actives</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <form th:action="@{/admin/categories}" method="get">
+                        <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Recherche</label>
+                            <input type="text" class="form-control" name="keyword" placeholder="Nom, description..." th:value="${keyword}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" name="type">
+                                <option value="" th:selected="${type == null}">Tous types</option>
+                                <option value="MAIN" th:selected="${type == 'MAIN'}">Catégorie principale</option>
+                                <option value="SUB" th:selected="${type == 'SUB'}">Sous-catégorie</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Statut</label>
+                            <select class="form-select" name="status">
+                                <option value="" th:selected="${status == null}">Tous statuts</option>
+                                <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+                                <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Inactive</option>
+                            </select>
+                        </div>
+                        </div>
+                        <div class="row mt-3">
+                        <div class="col-md-12 text-end">
+                            <button type="submit" class="btn btn-primary-custom me-2">
+                                <i class="bi bi-funnel me-1"></i> Filtrer
+                            </button>
+                            <a th:href="@{/admin/categories}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Réinitialiser
+                            </a>
+                        </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Categories Grid -->
+                <div class="row">
+                    <div th:each="category : ${categories}" class="col-md-6 col-lg-4 mb-4">
+                        <div class="category-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="category-icon">
+                                    <i class="bi" th:classappend="${category.icon}"></i>
+                                </div>
+                                <div>
+                                    <span class="badge bg-primary">
+                                        <span th:text="${category.serviceCount}">45</span> services
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2" th:text="${category.name}">Programmation</h5>
+                            <p class="text-muted mb-3" th:text="${category.description}">
+                                Développement web, mobile, logiciels et applications
+                            </p>
+                            
+                            <!-- Services count -->
+                            <div class="mb-3">
+                                <h6 class="fw-bold mb-2">Services dans cette catégorie:</h6>
+                                <div class="subcategory-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span th:text="${category.serviceCount} + ' services'">25 services</span>
+                                        <span class="text-muted">Total</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        Créée le: <span th:text="${category.createdDate}">15/01/2024</span>
+                                    </small>
+                                </div>
+                                
+                                <div class="btn-group">
+                                    <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteCategory(${category.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subcategories Table -->
+                <div class="table-custom mt-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Toutes les sous-catégories</h5>
+                        <button class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addSubcategoryModal">
+                            <i class="bi bi-plus me-1"></i>Ajouter une sous-catégorie
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Catégorie parente</th>
+                                    <th>Services</th>
+                                    <th>Création</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="subcategory : ${subcategories}">
+                                    <td>
+                                        <strong th:text="${subcategory.name}">Python</strong>
+                                        <p class="text-muted mb-0 small" th:text="${subcategory.description}">Programmation en Python</p>
+                                    </td>
+                                    <td>
+                                        <span class="category-badge" th:text="${subcategory.parentCategory}">Programmation</span>
+                                    </td>
+                                    <td th:text="${subcategory.serviceCount}">25</td>
+                                    <td th:text="${subcategory.createdDate}">20/01/2024</td>
+                                    <td>
+                                        <span th:if="${subcategory.active}" class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i> Active
+                                        </span>
+                                        <span th:if="${!subcategory.active}" class="badge bg-secondary">
+                                            <i class="bi bi-x-circle me-1"></i> Inactive
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-5 pt-3 text-muted border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            &copy; 2024 SkillTrade Maroc. Tous droits réservés.
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span>Affichage: <span th:text="${categories.size()} + ' catégories'">15 catégories</span></span>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nouvelle catégorie</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/categories/add}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nom de la catégorie</label>
+                            <input type="text" class="form-control" name="name" placeholder="Ex: Programmation" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Icône</label>
+                            <select class="form-select" name="icon">
+                                <option value="bi-code-slash">Code</option>
+                                <option value="bi-music-note">Musique</option>
+                                <option value="bi-palette">Design</option>
+                                <option value="bi-book">Éducation</option>
+                            </select>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="isActive" name="active" checked>
+                            <label class="form-check-label" for="isActive">Catégorie active</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary-custom">Créer la catégorie</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filtres interactifs
+            const filterBtn = document.querySelector('.btn-primary-custom');
+            const resetBtn = document.querySelector('.btn-outline-secondary');
+            
+            filterBtn.addEventListener('click', function() {
+                alert('Filtrage appliqué sur les catégories!');
+            });
+            
+            resetBtn.addEventListener('click', function() {
+                document.querySelectorAll('input, select').forEach(el => {
+                    if (el.type === 'text') el.value = '';
+                    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                });
+            });
+            
+            // Modal de création
+            const createBtn = document.querySelector('.btn-primary-custom[data-bs-target="#addCategoryModal"]');
+            createBtn.addEventListener('click', function() {
+                console.log('Ouverture modal création catégorie');
+            });
+        });
+    </script>
+</body>
+</html>

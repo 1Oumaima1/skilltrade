@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Admin SkillTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --dark-orange: #5D44F8;
+            --light-orange: #FFD166;
+            --light-bg: #FFF8F0;
+            --card-shadow: 0 4px 12px rgba(151, 119, 204, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--dark-orange));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border-top: 4px solid var(--primary-color);
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+        }
+        
+        .table-custom {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .table-custom thead {
+            background: linear-gradient(90deg, var(--primary-color), #6f42c1);
+            color: white;
+        }
+        
+        .transaction-success {
+            background-color: #D4EDDA;
+            color: #155724;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .transaction-pending {
+            background-color: #FFF3CD;
+            color: #856404;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .transaction-failed {
+            background-color: #F8D7DA;
+            color: #721C24;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .amount-positive {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .amount-negative {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .payment-method {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .trend-up {
+            color: #28a745;
+            font-size: 0.85rem;
+            background-color: rgba(40, 167, 69, 0.1);
+            padding: 3px 8px;
+            border-radius: 15px;
+        }
+        
+        .trend-down {
+            color: #dc3545;
+            font-size: 0.85rem;
+            background-color: rgba(220, 53, 69, 0.1);
+            padding: 3px 8px;
+            border-radius: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">SkillTrade</h3>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/utilisateurs}">
+                                <i class="bi bi-people"></i> Utilisateurs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/services}">
+                                <i class="bi bi-briefcase"></i> Services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/admin/transactions}">
+                                <i class="bi bi-credit-card"></i> Transactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/signalements}">
+                                <i class="bi bi-flag"></i> Signalements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/categories}">
+                                <i class="bi bi-tags"></i> Catégories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/statistiques}">
+                                <i class="bi bi-bar-chart"></i> Statistiques
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/parametres}">
+                                <i class="bi bi-gear"></i> Paramètres
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="h3 fw-bold"><i class="bi bi-credit-card me-2"></i>Gestion des Transactions</h1>
+                            <p class="text-muted mb-0">Suivez et gérez toutes les transactions financières</p>
+                        </div>
+                        <button class="btn btn-primary-custom">
+                            <i class="bi bi-download me-2"></i>Exporter les données
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">CHIFFRE D'AFFAIRES</h6>
+                            <h2 th:text="${totalRevenue + ' DH'}" class="fw-bold">45,820 DH</h2>
+                            <div class="mt-2">
+                                <span class="trend-up">+18% ce mois</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">TRANSACTIONS</h6>
+                            <h2 th:text="${totalTransactions}" class="fw-bold">156</h2>
+                            <div class="mt-2">
+                                <span class="transaction-success">92% réussies</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">COMMISSION</h6>
+                            <h2 th:text="${totalCommission + ' DH'}" class="fw-bold">4,582 DH</h2>
+                            <small class="text-muted">(10% par transaction)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card">
+                            <h6 class="text-muted">EN ATTENTE</h6>
+                            <h2 th:text="${pendingWithdrawals + ' DH'}" class="fw-bold">2,400 DH</h2>
+                            <div class="mt-2">
+                                <span class="transaction-pending">Retraits</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Recherche</label>
+                            <input type="text" class="form-control" placeholder="ID, client, prestataire...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Statut</label>
+                            <select class="form-select">
+                                <option value="">Tous statuts</option>
+                                <option value="SUCCESS">Réussie</option>
+                                <option value="PENDING">En attente</option>
+                                <option value="FAILED">Échouée</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Méthode de paiement</label>
+                            <select class="form-select">
+                                <option value="">Toutes méthodes</option>
+                                <option value="CARD">Carte bancaire</option>
+                                <option value="PAYPAL">PayPal</option>
+                                <option value="BANK">Virement bancaire</option>
+                                <option value="CASH">Espèces</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Période</label>
+                            <select class="form-select">
+                                <option value="">Toute période</option>
+                                <option value="today">Aujourd'hui</option>
+                                <option value="week">Cette semaine</option>
+                                <option value="month">Ce mois</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-end">
+                            <button class="btn btn-primary-custom me-2">
+                                <i class="bi bi-funnel me-1"></i> Filtrer
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="table-custom">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID Transaction</th>
+                                    <th>Client</th>
+                                    <th>Prestataire</th>
+                                    <th>Service</th>
+                                    <th>Montant</th>
+                                    <th>Commission</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Méthode</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="transaction : ${transactions}">
+                                    <td>
+                                        <code class="small" th:text="${transaction.id}">TRX-789456</code>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${transaction.clientName}">Amina Idrisel</strong><br>
+                                        <small class="text-muted" th:text="${transaction.clientEmail}">amina@email.com</small>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${transaction.prestataireName}">Youssef Alain</strong><br>
+                                        <small class="text-muted" th:text="${transaction.prestataireEmail}">youssef@email.com</small>
+                                    </td>
+                                    <td>
+                                        <span th:text="${transaction.serviceTitle}">Cours Python</span><br>
+                                        <small class="text-muted" th:text="${transaction.category}">Programmation</small>
+                                    </td>
+                                    <td class="amount-positive" th:text="${transaction.amount + ' DH'}">200 DH</td>
+                                    <td class="amount-negative" th:text="'-' + ${transaction.commission} + ' DH'">-20 DH</td>
+                                    <td>
+                                        <span th:if="${transaction.status == 'SUCCESS'}" class="transaction-success">
+                                            <i class="bi bi-check-circle me-1"></i> Réussie
+                                        </span>
+                                        <span th:if="${transaction.status == 'PENDING'}" class="transaction-pending">
+                                            <i class="bi bi-clock me-1"></i> En attente
+                                        </span>
+                                        <span th:if="${transaction.status == 'FAILED'}" class="transaction-failed">
+                                            <i class="bi bi-x-circle me-1"></i> Échouée
+                                        </span>
+                                    </td>
+                                    <td th:text="${transaction.date}">20/03/2024</td>
+                                    <td>
+                                        <span class="payment-method">
+                                            <i th:if="${transaction.method == 'CARD'}" class="bi bi-credit-card"></i>
+                                            <i th:if="${transaction.method == 'PAYPAL'}" class="bi bi-paypal"></i>
+                                            <i th:if="${transaction.method == 'BANK'}" class="bi bi-bank"></i>
+                                            <i th:if="${transaction.method == 'CASH'}" class="bi bi-cash-coin"></i>
+                                            <span th:text="${transaction.method}">Carte bancaire</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" title="Détails">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-outline-info" title="Remboursement">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Précédent</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Suivant</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- Financial Summary -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="filter-section">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up me-2"></i>Résumé financier</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Revenu net</span>
+                                        <span class="fw-bold amount-positive" th:text="${netRevenue + ' DH'}">41,238 DH</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Commission totale</span>
+                                        <span class="fw-bold amount-negative" th:text="${totalCommission + ' DH'}">4,582 DH</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Retraits en attente</span>
+                                        <span class="fw-bold text-warning" th:text="${pendingWithdrawals + ' DH'}">2,400 DH</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Taux de succès</span>
+                                        <span class="fw-bold text-success" th:text="${successRate + '%'}">92%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-5 pt-3 text-muted border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            &copy; 2024 SkillTrade Maroc. Tous droits réservés.
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span>Affichage: <span th:text="${transactions.size()} + ' transactions'">15 transactions</span></span>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filtres interactifs
+            const filterBtn = document.querySelector('.btn-primary-custom');
+            const resetBtn = document.querySelector('.btn-outline-secondary');
+            
+            filterBtn.addEventListener('click', function() {
+                alert('Filtrage appliqué sur les transactions!');
+            });
+            
+            resetBtn.addEventListener('click', function() {
+                document.querySelectorAll('input, select').forEach(el => {
+                    if (el.type === 'text') el.value = '';
+                    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                });
+            });
+            
+            // Export des données
+            const exportBtn = document.querySelector('.btn-primary-custom:not(.me-2)');
+            exportBtn.addEventListener('click', function() {
+                alert('Export des transactions démarré!');
+            });
+        });
+    </script>
+</body>
+</html>

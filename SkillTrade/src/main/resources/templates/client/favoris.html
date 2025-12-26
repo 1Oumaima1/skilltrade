@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services favoris - Client SkillTrade</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(151, 119, 204, 0.15);
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: #dc3545;
+        }
+
+        .favorite-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        .rating-stars {
+            color: #ffc107;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h4 class="fw-bold" th:text="${client.prenom + ' ' + client.nom}">Nom Client</h4>
+                        <p class="text-white-50">Client</p>
+                    </div>
+
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/services}">
+                                <i class="bi bi-search"></i> Rechercher services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/reservations}">
+                                <i class="bi bi-calendar-check"></i> Mes réservations
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/client/favoris}">
+                                <i class="bi bi-heart"></i> Services favoris
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/messages}">
+                                <i class="bi bi-chat"></i> Messages
+                                <span class="badge bg-danger ms-2" th:text="${messagesNonLus}">2</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/avis}">
+                                <i class="bi bi-star"></i> Mes avis
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/client/profil}">
+                                <i class="bi bi-person-circle"></i> Mon profil
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold">Services favoris</h1>
+                        <p class="text-muted">Vos services préférés sauvegardés</p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3 text-muted">Solde: <strong th:text="${client.solde + ' DH'}">0 DH</strong></span>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row mb-4">
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6 class="text-muted">SERVICES FAVORIS</h6>
+                            <h2 th:text="${servicesFavoris.size()}" class="fw-bold">12</h2>
+                            <div class="mt-3">
+                                <small class="text-success">
+                                    <i class="bi bi-heart-fill"></i>
+                                    <span th:text="${nouveauxFavoris} + ' nouveaux ce mois'">3 nouveaux ce mois</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6 class="text-muted">CATÉGORIES</h6>
+                            <h2 th:text="${categoriesFavoris.size()}" class="fw-bold">5</h2>
+                            <div class="mt-3">
+                                <small class="text-muted">Diversité de vos intérêts</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6 class="text-muted">RÉSERVATIONS DEPUIS FAVORIS</h6>
+                            <h2 th:text="${reservationsDepuisFavoris}" class="fw-bold">8</h2>
+                            <div class="mt-3">
+                                <small class="text-muted">Réservations effectuées</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-section">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <select class="form-select" id="categoryFilter">
+                                <option value="">Toutes catégories</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.nom}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="sortFilter">
+                                <option value="date_ajout">Date d'ajout</option>
+                                <option value="prix_asc">Prix croissant</option>
+                                <option value="prix_desc">Prix décroissant</option>
+                                <option value="note">Meilleure note</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Rechercher dans favoris...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Favorites Grid -->
+                <div class="row" id="favoritesContainer">
+                    <div th:each="service : ${servicesFavoris}" class="col-lg-6 col-xl-4 mb-4">
+                        <div class="service-card position-relative">
+                            <button class="favorite-btn favorited"
+                                    th:data-service-id="${service.id}"
+                                    onclick="toggleFavori(this)">
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+
+                            <div class="d-flex align-items-start mb-3">
+                                <img th:src="${service.imageUrl ?: '/images/service-default.jpg'}"
+                                     th:alt="${service.titre}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold mb-1" th:text="${service.titre}">Cours de Python avancé</h6>
+                                    <p class="text-primary mb-1" th:text="${service.categorie.nom}">Informatique</p>
+                                    <div class="rating-stars mb-1">
+                                        <i th:each="i : ${#numbers.sequence(1, service.noteEntiere)}" class="bi bi-star-fill"></i>
+                                        <i th:if="${service.noteDecimale > 0}" class="bi bi-star-half"></i>
+                                        <i th:each="i : ${#numbers.sequence(service.noteEntiere + (service.noteDecimale > 0 ? 2 : 1), 5)}" class="bi bi-star"></i>
+                                        <small class="ms-2 text-muted" th:text="${service.note}">4.8</small>
+                                        <small class="text-muted">(<span th:text="${service.nombreAvis}">12</span> avis)</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-3" th:text="${service.descriptionCourte}">Description courte du service...</p>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <strong class="text-success" th:text="${service.prix + ' DH'}">500 DH</strong>
+                                    <small class="text-muted d-block" th:text="'/' + ${service.unitePrix}">/heure</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted d-block" th:text="${service.prestataire.nomComplet}">Ahmed Bennani</small>
+                                    <small class="text-muted" th:text="${service.ville}">Casablanca</small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a th:href="@{'/client/services/' + ${service.id}}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                    <i class="bi bi-eye me-1"></i>Voir détails
+                                </a>
+                                <button class="btn btn-primary-custom btn-sm"
+                                        th:data-service-id="${service.id}"
+                                        onclick="reserverService(this)">
+                                    <i class="bi bi-calendar-check me-1"></i>Réserver
+                                </button>
+                            </div>
+
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    Ajouté <span th:text="${#temporals.format(service.dateAjoutFavori, 'dd/MM/yyyy')}">15/03/2024</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${servicesFavoris.empty}" class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-heart display-1 text-muted"></i>
+                            <h4 class="mt-3 text-muted">Aucun service favori</h4>
+                            <p class="text-muted">Vous n'avez pas encore ajouté de services à vos favoris.</p>
+                            <a th:href="@{/client/services}" class="btn btn-primary-custom mt-3">
+                                <i class="bi bi-search me-2"></i>Explorer les services
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${!servicesFavoris.empty}" class="d-flex justify-content-center mt-4">
+                    <nav>
+                        <ul class="pagination">
+                            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{'/client/favoris?page=' + ${currentPage - 1}}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                class="page-item"
+                                th:classappend="${i == currentPage ? 'active' : ''}">
+                                <a class="page-link" th:href="@{'/client/favoris?page=' + ${i}}" th:text="${i + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{'/client/favoris?page=' + ${currentPage + 1}}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- CSRF Token -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+            // Filters
+            document.getElementById('categoryFilter').addEventListener('change', filterFavorites);
+            document.getElementById('sortFilter').addEventListener('change', filterFavorites);
+            document.getElementById('searchInput').addEventListener('input', filterFavorites);
+        });
+
+        function filterFavorites() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const sortFilter = document.getElementById('sortFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            const services = document.querySelectorAll('.service-card');
+            services.forEach(service => {
+                let show = true;
+
+                // Filter by category
+                if (categoryFilter) {
+                    const category = service.querySelector('.text-primary').textContent.trim();
+                    if (category !== categoryFilter) {
+                        show = false;
+                    }
+                }
+
+                // Filter by search
+                if (searchTerm) {
+                    const title = service.querySelector('h6').textContent.toLowerCase();
+                    const provider = service.querySelector('.text-muted').textContent.toLowerCase();
+                    if (!title.includes(searchTerm) && !provider.includes(searchTerm)) {
+                        show = false;
+                    }
+                }
+
+                service.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        function toggleFavori(button) {
+            const serviceId = button.getAttribute('data-service-id');
+            const isFavorited = button.classList.contains('favorited');
+
+            if (!isFavorited) return; // Shouldn't happen, but safety check
+
+            if (confirm('Retirer ce service de vos favoris ?')) {
+                fetch('/api/client/favoris/' + serviceId, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        [csrfHeader]: csrfToken
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        button.closest('.col-lg-6, .col-xl-4').remove();
+                        updateFavoritesCount();
+                    } else {
+                        alert('Erreur lors de la suppression');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors de la suppression');
+                });
+            }
+        }
+
+        function reserverService(button) {
+            const serviceId = button.getAttribute('data-service-id');
+            window.location.href = '/client/services/' + serviceId + '/reserver';
+        }
+
+        function updateFavoritesCount() {
+            const remainingCards = document.querySelectorAll('.service-card').length;
+            const countElement = document.querySelector('h2.fw-bold');
+            if (countElement) {
+                countElement.textContent = remainingCards;
+            }
+        }
+    </script>
+</body>
+</html>

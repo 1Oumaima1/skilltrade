@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - SkillTrade</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <!-- Bootstrap et icônes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <!-- Navigation (identique) -->
+    
+    <main class="container py-4">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 fw-bold">Services disponibles</h1>
+                    <p class="text-muted mb-0" th:text="${totalServices} + ' services trouvés'"></p>
+                </div>
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#filterModal">
+                    <i class="bi bi-sliders me-2"></i>Filtres
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtres Rapides -->
+        <div class="filter-section">
+            <form th:action="@{/client/services}" method="get" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" name="q" 
+                               th:value="${searchQuery}" placeholder="Rechercher un service...">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="categorieId" th:value="${selectedCategorie}">
+                            <option value="">Toutes catégories</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.id}"
+                                    th:text="${cat.nom}"
+                                    th:selected="${selectedCategorie == cat.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="ville" th:value="${selectedVille}">
+                            <option value="">Toutes villes</option>
+                            <option>Casablanca</option>
+                            <option>Rabat</option>
+                            <option>Marrakech</option>
+                            <option>Tanger</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="tri" th:value="${selectedTri}">
+                            <option value="pertinence">Pertinence</option>
+                            <option value="note">Meilleures notes</option>
+                            <option value="prix_croissant">Prix croissant</option>
+                            <option value="prix_decroissant">Prix décroissant</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12 text-end">
+                        <button type="submit" class="btn btn-primary-custom me-2">
+                            <i class="bi bi-search me-1"></i>Rechercher
+                        </button>
+                        <a th:href="@{/client/services}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Réinitialiser
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Résultats -->
+        <div class="row">
+            <div class="col-lg-9">
+                <div class="row g-4" id="servicesContainer">
+                    <div class="col-xl-4 col-md-6" th:each="service : ${services}">
+                        <div class="service-card" th:data-service-id="${service.id}">
+                            <img th:src="${service.imageUrl ?: '/images/service-default.jpg'}" 
+                                 th:alt="${service.titre}" class="img-fluid">
+                            
+                            <div class="service-card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0" th:text="${service.titre}">Service</h5>
+                                    <button class="btn btn-sm btn-outline-primary-custom favorite-btn"
+                                            th:classappend="${estFavori ? 'btn-primary-custom' : 'btn-outline-primary-custom'}"
+                                            th:data-service-id="${service.id}">
+                                        <i th:classappend="${estFavori ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="user-avatar me-2" 
+                                         th:text="${service.prestataire.initials}"></div>
+                                    <div>
+                                        <small class="fw-bold d-block" th:text="${service.prestataire.nomComplet}"></small>
+                                        <div class="rating small">
+                                            <i class="bi bi-star-fill"></i>
+                                            <span th:text="${service.noteMoyenne}">4.8</span>
+                                            <small class="text-muted" th:text="'(' + ${service.nombreAvis} + ')'">(24)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-muted small mb-3" th:text="${service.descriptionCourte}">
+                                    Description courte...
+                                </p>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h4 class="fw-bold text-primary mb-0" th:text="${service.prix} + ' DH'">200 DH</h4>
+                                        <small class="text-muted" th:text="'/' + ${service.unitePrix}">/heure</small>
+                                    </div>
+                                    <a th:href="@{'/client/services/' + ${service.id}}" 
+                                       class="btn btn-primary-custom btn-sm">
+                                        <i class="bi bi-eye me-1"></i>Voir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <nav class="mt-5" th:if="${totalPages > 1}">
+                    <ul class="pagination pagination-custom justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{'/client/services?page=' + ${currentPage - 1} + '&q=' + ${searchQuery} + '&categorieId=' + ${selectedCategorie} + '&ville=' + ${selectedVille} + '&tri=' + ${selectedTri}}">
+                                Précédent
+                            </a>
+                        </li>
+                        
+                        <li th:each="page : ${#numbers.sequence(1, totalPages)}" 
+                            class="page-item" th:classappend="${currentPage + 1 == page ? 'active' : ''}">
+                            <a class="page-link" th:href="@{'/client/services?page=' + ${page - 1} + '&q=' + ${searchQuery} + '&categorieId=' + ${selectedCategorie} + '&ville=' + ${selectedVille} + '&tri=' + ${selectedTri}}"
+                               th:text="${page}">1</a>
+                        </li>
+                        
+                        <li class="page-item" th:classappend="${currentPage + 1 == totalPages ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{'/client/services?page=' + ${currentPage + 1} + '&q=' + ${searchQuery} + '&categorieId=' + ${selectedCategorie} + '&ville=' + ${selectedVille} + '&tri=' + ${selectedTri}}">
+                                Suivant
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <!-- Sidebar Filtres -->
+            <div class="col-lg-3">
+                <div class="card-custom sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Filtres avancés</h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Prix</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" placeholder="Min" id="prixMin">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control" placeholder="Max" id="prixMax">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Note minimale</label>
+                            <select class="form-select" id="noteMin">
+                                <option value="0">Toutes notes</option>
+                                <option value="1">1+ étoiles</option>
+                                <option value="2">2+ étoiles</option>
+                                <option value="3">3+ étoiles</option>
+                                <option value="4">4+ étoiles</option>
+                                <option value="5">5 étoiles</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Disponibilité</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="dispoImmediate">
+                                <label class="form-check-label" for="dispoImmediate">Disponible immédiatement</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enLigne">
+                                <label class="form-check-label" for="enLigne">Services en ligne</label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary-custom w-100" onclick="appliquerFiltres()">
+                            Appliquer les filtres
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion des favoris
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const serviceId = this.getAttribute('data-service-id');
+                    toggleFavorite(serviceId, this);
+                });
+            });
+            
+            // Filtres
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                // Ajouter les filtres avancés
+                const prixMin = document.getElementById('prixMin').value;
+                const prixMax = document.getElementById('prixMax').value;
+                const noteMin = document.getElementById('noteMin').value;
+                
+                if (prixMin) this.action += '&prixMin=' + prixMin;
+                if (prixMax) this.action += '&prixMax=' + prixMax;
+                if (noteMin) this.action += '&noteMin=' + noteMin;
+            });
+        });
+        
+        function toggleFavorite(serviceId, button) {
+            fetch('/api/client/favoris/' + serviceId + '/toggle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const icon = button.querySelector('i');
+                if (data.favori) {
+                    icon.className = 'bi bi-heart-fill';
+                    button.classList.remove('btn-outline-primary-custom');
+                    button.classList.add('btn-primary-custom');
+                } else {
+                    icon.className = 'bi bi-heart';
+                    button.classList.remove('btn-primary-custom');
+                    button.classList.add('btn-outline-primary-custom');
+                }
+            });
+        }
+        
+        function appliquerFiltres() {
+            const form = document.getElementById('searchForm');
+            form.submit();
+        }
+    </script>
+</body>
+</html>

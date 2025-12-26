@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres - Admin SkillTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --dark-orange: #5D44F8;
+            --light-orange: #FFD166;
+            --light-bg: #FFF8F0;
+            --card-shadow: 0 4px 12px rgba(151, 119, 204, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--dark-orange));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .settings-tabs .nav-link {
+            color: #333;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .settings-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .settings-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .form-switch .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+        }
+        
+        .commission-badge {
+            background-color: #e9d8fd;
+            color: #553c9a;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">SkillTrade</h3>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/users}">
+                                <i class="bi bi-people"></i> Utilisateurs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/services}">
+                                <i class="bi bi-briefcase"></i> Services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/categories}">
+                                <i class="bi bi-tags"></i> Catégories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/transactions}">
+                                <i class="bi bi-credit-card"></i> Transactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/reports}">
+                                <i class="bi bi-flag"></i> Signalements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/statistiques}">
+                                <i class="bi bi-bar-chart"></i> Statistiques
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/admin/settings}">
+                                <i class="bi bi-gear"></i> Paramètres
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="h3 fw-bold"><i class="bi bi-gear me-2"></i>Paramètres de la Plateforme</h1>
+                            <p class="text-muted mb-0">Configurez SkillTrade selon vos besoins</p>
+                        </div>
+                        <button class="btn btn-primary-custom">
+                            <i class="bi bi-save me-2"></i>Sauvegarder tous les changements
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Section -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="filter-section">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-navigation me-2"></i>Navigation Administration</h6>
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/dashboard}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-speedometer2 me-2"></i> Tableau de bord
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/users}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-people me-2"></i> Utilisateurs
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/services}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-briefcase me-2"></i> Services
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/categories}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-tags me-2"></i> Catégories
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/transactions}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-credit-card me-2"></i> Transactions
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/reports}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-flag me-2"></i> Signalements
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/statistiques}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-bar-chart me-2"></i> Statistiques
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a th:href="@{/admin/settings}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-gear me-2"></i> Paramètres
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="settings-tabs">
+                            <div class="nav flex-column nav-pills">
+                                <a class="nav-link active" data-bs-toggle="pill" href="#general">
+                                    <i class="bi bi-gear me-2"></i> Général
+                                </a>
+                                <a class="nav-link" data-bs-toggle="pill" href="#payment">
+                                    <i class="bi bi-credit-card me-2"></i> Paiements
+                                </a>
+                                <a class="nav-link" data-bs-toggle="pill" href="#commission">
+                                    <i class="bi bi-percent me-2"></i> Commission
+                                </a>
+                                <a class="nav-link" data-bs-toggle="pill" href="#notifications">
+                                    <i class="bi bi-bell me-2"></i> Notifications
+                                </a>
+                                <a class="nav-link" data-bs-toggle="pill" href="#security">
+                                    <i class="bi bi-shield-lock me-2"></i> Sécurité
+                                </a>
+                                <a class="nav-link" data-bs-toggle="pill" href="#appearance">
+                                    <i class="bi bi-palette me-2"></i> Apparence
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+                        <div class="tab-content">
+                            <!-- General Settings -->
+                            <div class="tab-pane fade show active" id="general">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres généraux</h5>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Nom de la plateforme</label>
+                                            <input type="text" class="form-control" value="SkillTrade Maroc">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Slogan</label>
+                                            <input type="text" class="form-control" value="Échangez vos compétences">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Email de contact</label>
+                                            <input type="email" class="form-control" value="contact@skilltrade.ma">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Téléphone de contact</label>
+                                            <input type="tel" class="form-control" value="+212 5XX XX XX XX">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Adresse</label>
+                                            <textarea class="form-control" rows="2">Casablanca, Maroc</textarea>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Devise par défaut</label>
+                                            <select class="form-select">
+                                                <option selected>MAD (DH)</option>
+                                                <option>EUR (€)</option>
+                                                <option>USD ($)</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">Fuseau horaire</label>
+                                            <select class="form-select">
+                                                <option selected>Afrique/Casablanca (GMT+1)</option>
+                                                <option>Europe/Paris (GMT+2)</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3 form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="maintenanceMode">
+                                            <label class="form-check-label" for="maintenanceMode">
+                                                Mode maintenance
+                                                <small class="text-muted d-block">La plateforme sera inaccessible aux utilisateurs</small>
+                                            </label>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Payment Settings -->
+                            <div class="tab-pane fade" id="payment">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres de paiement</h5>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold">Méthodes de paiement</h6>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="paypal" checked>
+                                            <label class="form-check-label" for="paypal">
+                                                <i class="bi bi-paypal me-2"></i> PayPal
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="stripe" checked>
+                                            <label class="form-check-label" for="stripe">
+                                                <i class="bi bi-credit-card me-2"></i> Stripe (Carte bancaire)
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="bankTransfer">
+                                            <label class="form-check-label" for="bankTransfer">
+                                                <i class="bi bi-bank me-2"></i> Virement bancaire
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="cash">
+                                            <label class="form-check-label" for="cash">
+                                                <i class="bi bi-cash-coin me-2"></i> Paiement en espèces
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold">Frais de transaction</h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Commission de la plateforme</label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control" value="10" min="0" max="50">
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">TVA</label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control" value="20" min="0" max="100">
+                                                    <span class="input-group-text">%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold">Seuil minimum de retrait</h6>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" value="100">
+                                            <span class="input-group-text">DH</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Commission Settings -->
+                            <div class="tab-pane fade" id="commission">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres de commission</h5>
+                                    
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        Configurez les taux de commission pour différentes catégories
+                                    </div>
+                                    
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Catégorie</th>
+                                                    <th>Taux actuel</th>
+                                                    <th>Nouveau taux</th>
+                                                    <th>Statut</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Programmation</td>
+                                                    <td>
+                                                        <span class="commission-badge">10%</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group input-group-sm" style="width: 120px">
+                                                            <input type="number" class="form-control" value="10">
+                                                            <span class="input-group-text">%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Actif</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Design Graphique</td>
+                                                    <td>
+                                                        <span class="commission-badge">12%</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group input-group-sm" style="width: 120px">
+                                                            <input type="number" class="form-control" value="12">
+                                                            <span class="input-group-text">%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Actif</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Cours particuliers</td>
+                                                    <td>
+                                                        <span class="commission-badge">8%</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group input-group-sm" style="width: 120px">
+                                                            <input type="number" class="form-control" value="8">
+                                                            <span class="input-group-text">%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Actif</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Musique</td>
+                                                    <td>
+                                                        <span class="commission-badge">10%</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="input-group input-group-sm" style="width: 120px">
+                                                            <input type="number" class="form-control" value="10">
+                                                            <span class="input-group-text">%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Actif</span>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <h6 class="fw-bold">Commission par défaut pour nouvelles catégories</h6>
+                                        <div class="input-group" style="width: 200px">
+                                            <input type="number" class="form-control" value="10">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Notifications Settings -->
+                            <div class="tab-pane fade" id="notifications">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres de notifications</h5>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Notifications par email</h6>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="emailNewUsers" checked>
+                                            <label class="form-check-label" for="emailNewUsers">
+                                                Nouveaux utilisateurs
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="emailNewServices" checked>
+                                            <label class="form-check-label" for="emailNewServices">
+                                                Nouveaux services
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="emailTransactions" checked>
+                                            <label class="form-check-label" for="emailTransactions">
+                                                Nouvelles transactions
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="emailReports" checked>
+                                            <label class="form-check-label" for="emailReports">
+                                                Nouveaux signalements
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Notifications dans l'application</h6>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="appNewUsers" checked>
+                                            <label class="form-check-label" for="appNewUsers">
+                                                Nouveaux utilisateurs
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="appPendingServices" checked>
+                                            <label class="form-check-label" for="appPendingServices">
+                                                Services en attente
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="appNewReports" checked>
+                                            <label class="form-check-label" for="appNewReports">
+                                                Nouveaux signalements
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Security Settings -->
+                            <div class="tab-pane fade" id="security">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres de sécurité</h5>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Authentification</h6>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                                            <label class="form-check-label" for="twoFactorAuth">
+                                                Authentification à deux facteurs (2FA)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="emailVerification" checked>
+                                            <label class="form-check-label" for="emailVerification">
+                                                Vérification par email
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="phoneVerification">
+                                            <label class="form-check-label" for="phoneVerification">
+                                                Vérification par téléphone
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Session</h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Durée de session (minutes)</label>
+                                                <input type="number" class="form-control" value="120">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tentatives de connexion max</label>
+                                                <input type="number" class="form-control" value="5">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Protection</h6>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="captcha" checked>
+                                            <label class="form-check-label" for="captcha">
+                                                CAPTCHA sur connexion
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="bruteForceProtection" checked>
+                                            <label class="form-check-label" for="bruteForceProtection">
+                                                Protection contre les attaques par force brute
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Appearance Settings -->
+                            <div class="tab-pane fade" id="appearance">
+                                <div class="settings-card">
+                                    <h5 class="fw-bold mb-4">Paramètres d'apparence</h5>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Thème</h6>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="theme" id="lightTheme" checked>
+                                                    <label class="form-check-label" for="lightTheme">
+                                                        <i class="bi bi-sun me-1"></i> Thème clair
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="theme" id="darkTheme">
+                                                    <label class="form-check-label" for="darkTheme">
+                                                        <i class="bi bi-moon me-1"></i> Thème sombre
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="theme" id="autoTheme">
+                                                    <label class="form-check-label" for="autoTheme">
+                                                        <i class="bi bi-circle-half me-1"></i> Auto
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Couleur principale</h6>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="color-option" style="background-color: #9777cc; height: 40px; border-radius: 6px; cursor: pointer;" onclick="selectColor('#9777cc')"></div>
+                                                <small class="text-center d-block mt-1">Violet</small>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="color-option" style="background-color: #FF6B35; height: 40px; border-radius: 6px; cursor: pointer;" onclick="selectColor('#FF6B35')"></div>
+                                                <small class="text-center d-block mt-1">Orange</small>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="color-option" style="background-color: #4361ee; height: 40px; border-radius: 6px; cursor: pointer;" onclick="selectColor('#4361ee')"></div>
+                                                <small class="text-center d-block mt-1">Bleu</small>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="color-option" style="background-color: #28a745; height: 40px; border-radius: 6px; cursor: pointer;" onclick="selectColor('#28a745')"></div>
+                                                <small class="text-center d-block mt-1">Vert</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Logo de la plateforme</h6>
+                                        <div class="mb-3">
+                                            <input type="file" class="form-control" id="logoUpload">
+                                        </div>
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            Taille recommandée: 200x60 pixels
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold mb-3">Favicon</h6>
+                                        <div class="mb-3">
+                                            <input type="file" class="form-control" id="faviconUpload">
+                                        </div>
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            Format recommandé: .ico ou .png 32x32 pixels
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="mt-4 text-end">
+                            <button class="btn btn-primary-custom btn-lg">
+                                <i class="bi bi-save me-2"></i>Sauvegarder tous les paramètres
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-5 pt-3 text-muted border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            &copy; 2024 SkillTrade Maroc. Tous droits réservés.
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span>Version: <span th:text="${appVersion}">2.1.0</span></span>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser les tabs
+            const triggerTabList = [].slice.call(document.querySelectorAll('a[data-bs-toggle="pill"]'));
+            triggerTabList.forEach(function (triggerEl) {
+                const tabTrigger = new bootstrap.Tab(triggerEl);
+                triggerEl.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    tabTrigger.show();
+                });
+            });
+            
+            // Sauvegarder les paramètres
+            const saveBtn = document.querySelector('.btn-primary-custom.btn-lg');
+            saveBtn.addEventListener('click', function() {
+                if (confirm('Voulez-vous sauvegarder tous les paramètres?')) {
+                    alert('Paramètres sauvegardés avec succès!');
+                }
+            });
+            
+            // Sélection de couleur
+            window.selectColor = function(color) {
+                document.querySelectorAll('.color-option').forEach(el => {
+                    el.style.border = '2px solid transparent';
+                });
+                event.target.style.border = '2px solid #333';
+                alert(`Couleur sélectionnée: ${color}`);
+            };
+            
+            // Activer la première option de couleur
+            document.querySelector('.color-option').style.border = '2px solid #333';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${user.nomComplet + ' - Profil'}">Profil - SkillTrade Maroc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-pattern">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-gradient sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-briefcase"></i> SkillTrade Maroc
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/categories">Catégories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/services/services">Services</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">Connexion</a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/profile">Mon Profil</a>
+                    </li>
+                    <li sec:authorize="hasRole('PRESTATAIRE')" class="nav-item">
+                        <a class="nav-link" href="/prestataire/dashboard">Dashboard</a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/logout">Déconnexion</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card card-gradient">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <img th:if="${user.photo != null}" th:src="${user.photo}"
+                                 class="rounded-circle" width="150" height="150" alt="Photo de profil">
+                            <i th:if="${user.photo == null}" class="bi bi-person-circle" style="font-size: 150px; color: #667eea;"></i>
+                        </div>
+                        <h3 th:text="${user.nomComplet}">Nom Complet</h3>
+                        <p class="text-muted" th:text="${user.ville}">Ville</p>
+                        <span class="badge badge-gradient" th:text="${user.role}">Rôle</span>
+                        <div class="mt-3" th:if="${user.rating != null and user.rating > 0}">
+                            <div class="rating-stars">
+                                <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                   th:class="${i <= user.rating ? 'bi bi-star-fill text-warning' : 'bi bi-star text-muted'}"></i>
+                                <span th:text="${user.rating}">0.0</span>
+                            </div>
+                            <small class="text-muted" th:text="${user.completedServices + ' services terminés'}">0 services terminés</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card card-gradient">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-info-circle"></i> Informations
+                        </h4>
+                        <div class="mb-3">
+                            <strong><i class="bi bi-envelope"></i> Email :</strong>
+                            <p th:text="${user.email}">email@example.com</p>
+                        </div>
+                        <div class="mb-3">
+                            <strong><i class="bi bi-geo-alt"></i> Ville :</strong>
+                            <p th:text="${user.ville}">Ville</p>
+                        </div>
+                        <div class="mb-3" th:if="${user.telephone != null}">
+                            <strong><i class="bi bi-telephone"></i> Téléphone :</strong>
+                            <p th:text="${user.telephone}">Téléphone</p>
+                        </div>
+                        <div class="mb-3" th:if="${user.biographie != null}">
+                            <strong><i class="bi bi-file-text"></i> Biographie :</strong>
+                            <p th:text="${user.biographie}">Biographie</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div sec:authorize="hasRole('PRESTATAIRE')" th:if="${services != null and !services.isEmpty()}" class="card card-gradient mt-4">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-briefcase"></i> Services proposés
+                        </h4>
+                        <div class="row">
+                            <div th:each="service : ${services}" class="col-md-6 mb-3">
+                                <div class="card service-card">
+                                    <div class="card-body">
+                                        <h5 class="card-title" th:text="${service.title}">Titre</h5>
+                                        <p class="card-text text-muted" th:text="${#strings.abbreviate(service.description, 80)}">Description</p>
+                                        <p class="text-primary fw-bold" th:text="${service.price + ' MAD/' + service.priceType}">Prix</p>
+                                        <a th:href="@{/service/{id}(id=${service.id})}" class="btn btn-sm btn-gradient-primary">Voir</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${experiences != null and !experiences.isEmpty()}" class="card card-gradient mt-4">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-building"></i> Expérience professionnelle
+                        </h4>
+                        <div th:each="experience : ${experiences}" class="mb-3">
+                            <h5 th:text="${experience.jobTitle}">Poste</h5>
+                            <p class="text-muted" th:text="${experience.company + ', ' + experience.location}">Entreprise, Lieu</p>
+                            <p th:text="${experience.description}">Description</p>
+                            <small class="text-muted">
+                                <span th:text="${#temporals.format(experience.startDate, 'MMM yyyy')}">Date début</span>
+                                -
+                                <span th:if="${experience.endDate != null}" th:text="${#temporals.format(experience.endDate, 'MMM yyyy')}">Date fin</span>
+                                <span th:if="${experience.isCurrentPosition}">Présent</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${skills != null and !skills.isEmpty()}" class="card card-gradient mt-4">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-tools"></i> Compétences
+                        </h4>
+                        <div class="row">
+                            <div th:each="skill : ${skills}" class="col-md-4 mb-2">
+                                <span class="badge bg-primary me-2" th:text="${skill.name}">Compétence</span>
+                                <small class="text-muted" th:text="${skill.level}">Niveau</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${certifications != null and !certifications.isEmpty()}" class="card card-gradient mt-4">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-award"></i> Certifications
+                        </h4>
+                        <div th:each="certification : ${certifications}" class="mb-3">
+                            <h5 th:text="${certification.name}">Certification</h5>
+                            <p class="text-muted" th:text="${certification.issuer}">Émetteur</p>
+                            <small class="text-muted" th:text="${#temporals.format(certification.issueDate, 'MMM yyyy')}">Date</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${portfolios != null and !portfolios.isEmpty()}" class="card card-gradient mt-4">
+                    <div class="card-body">
+                        <h4 class="mb-4">
+                            <i class="bi bi-images"></i> Portfolio
+                        </h4>
+                        <div class="row">
+                            <div th:each="portfolio : ${portfolios}" class="col-md-4 mb-3">
+                                <div class="card">
+                                    <img th:if="${portfolio.imageUrl != null}" th:src="${portfolio.imageUrl}" class="card-img-top" alt="Portfolio">
+                                    <div class="card-body">
+                                        <h6 th:text="${portfolio.title}">Titre</h6>
+                                        <p class="card-text small" th:text="${portfolio.description}">Description</p>
+                                        <a th:if="${portfolio.projectUrl != null}" th:href="${portfolio.projectUrl}" class="btn btn-sm btn-outline-primary">Voir projet</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-gradient text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 SkillTrade Maroc. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

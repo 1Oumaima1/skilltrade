@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - SkillTrade Maroc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-pattern">
+    <div layout:fragment="content">
+    <div class="page-header">
+        <div class="container text-center">
+            <h1 class="display-5 mb-3">
+                <i class="bi bi-envelope-fill"></i> Contactez-nous
+            </h1>
+            <p class="lead opacity-90">Nous sommes là pour vous aider</p>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card card-modern">
+                    <div class="card-modern-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle"></i> Informations de contact
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="bi bi-envelope" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            <strong>Email:</strong> contact@skilltrade.ma
+                        </div>
+                        <div class="mb-3">
+                            <i class="bi bi-telephone" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            <strong>Téléphone:</strong> +212 5XX XXX XXX
+                        </div>
+                        <div class="mb-3">
+                            <i class="bi bi-geo-alt" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            <strong>Adresse:</strong> Casablanca, Maroc
+                        </div>
+                        <div class="mb-3">
+                            <i class="bi bi-clock" style="color: var(--primary-color); margin-right: 10px;"></i>
+                            <strong>Heures d'ouverture:</strong> Lun-Ven 9h-18h
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card card-modern">
+                    <div class="card-modern-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-chat-dots"></i> Envoyez-nous un message
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form class="form-modern">
+                            <div class="mb-3">
+                                <label for="name" class="form-label-modern">Nom complet</label>
+                                <input type="text" class="form-control-modern" id="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label-modern">Email</label>
+                                <input type="email" class="form-control-modern" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="subject" class="form-label-modern">Sujet</label>
+                                <select class="form-control-modern" id="subject">
+                                    <option>Support technique</option>
+                                    <option>Question générale</option>
+                                    <option>Signalement</option>
+                                    <option>Partenariat</option>
+                                    <option>Autre</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label-modern">Message</label>
+                                <textarea class="form-control-modern" id="message" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-gradient-primary">
+                                <i class="bi bi-send"></i> Envoyer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="card card-gradient text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-question-circle" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                        <h5>FAQ</h5>
+                        <p class="text-muted">Consultez notre foire aux questions pour des réponses rapides.</p>
+                        <a href="#" class="btn btn-outline-primary-modern">Voir la FAQ</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card card-gradient text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-headset" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                        <h5>Support</h5>
+                        <p class="text-muted">Besoin d'aide ? Notre équipe est disponible pour vous assister.</p>
+                        <a href="mailto:support@skilltrade.ma" class="btn btn-outline-primary-modern">Contacter le support</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card card-gradient text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-building" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                        <h5>Entreprises</h5>
+                        <p class="text-muted">Intéressé par un partenariat ? Contactez notre équipe commerciale.</p>
+                        <a href="mailto:partnership@skilltrade.ma" class="btn btn-outline-primary-modern">Devenir partenaire</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+</html>

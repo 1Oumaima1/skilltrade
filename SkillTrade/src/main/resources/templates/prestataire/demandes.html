@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demandes - Prestataire SkillTrade</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/templates/prestataire/style.css}">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .demande-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s;
+        }
+
+        .demande-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(151, 119, 204, 0.15);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-en-attente {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #856404;
+        }
+
+        .status-confirme {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .status-annule {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .status-termine {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h4 class="fw-bold" th:text="${user.nomComplet}">Nom Prestataire</h4>
+                        <p class="text-white-50">Prestataire</p>
+                    </div>
+
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/profil}">
+                                <i class="bi bi-person-circle"></i> Mon profil
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/services}">
+                                <i class="bi bi-briefcase"></i> Mes services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/prestataire/demandes}">
+                                <i class="bi bi-envelope"></i> Demandes
+                                <span class="badge bg-danger ms-2" th:text="${demandesEnAttente}">3</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/calendrier}">
+                                <i class="bi bi-calendar"></i> Calendrier
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/messages}">
+                                <i class="bi bi-chat"></i> Messages
+                                <span class="badge bg-danger ms-2" th:text="${messagesNonLus}">5</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/avis}">
+                                <i class="bi bi-star"></i> Avis clients
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/paiements}">
+                                <i class="bi bi-credit-card"></i> Paiements
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold">Demandes</h1>
+                        <p class="text-muted">Gérez vos demandes de service</p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-3" th:text="${totalDemandes + ' demandes'}">15 demandes</span>
+                        <span class="badge bg-warning" th:text="${demandesEnAttente + ' en attente'}">3 en attente</span>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-section">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="statusFilter">
+                                <option value="">Tous les statuts</option>
+                                <option value="EN_ATTENTE">En attente</option>
+                                <option value="CONFIRME">Confirmé</option>
+                                <option value="ANNULE">Annulé</option>
+                                <option value="TERMINE">Terminé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="dateFilter">
+                                <option value="">Toutes les dates</option>
+                                <option value="today">Aujourd'hui</option>
+                                <option value="week">Cette semaine</option>
+                                <option value="month">Ce mois</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Rechercher par client ou service...">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary-custom w-100" onclick="filterDemandes()">
+                                <i class="bi bi-funnel me-2"></i>Filtrer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demandes List -->
+                <div id="demandesContainer">
+                    <div th:each="demande : ${demandes}" class="demande-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="d-flex align-items-start">
+                                <div class="client-avatar" th:text="${demande.client.initiales}">JD</div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="fw-bold mb-1" th:text="${demande.client.nomComplet}">Jean Dupont</h6>
+                                            <p class="mb-1 text-primary" th:text="${demande.service.titre}">Cours de Python avancé</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>
+                                                <span th:text="${#temporals.format(demande.dateCreation, 'dd/MM/yyyy HH:mm')}">15/03/2024 14:30</span>
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="mb-2">
+                                                <span class="status-badge"
+                                                      th:classappend="${demande.statut == 'EN_ATTENTE' ? 'status-en-attente' :
+                                                                       demande.statut == 'CONFIRME' ? 'status-confirme' :
+                                                                       demande.statut == 'ANNULE' ? 'status-annule' :
+                                                                       'status-termine'}"
+                                                      th:text="${demande.statut}">
+                                                    En attente
+                                                </span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong class="text-success" th:text="${demande.service.prix + ' DH'}">500 DH</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div th:if="${demande.message}" class="mb-3">
+                                        <p class="mb-1"><strong>Message du client:</strong></p>
+                                        <p class="text-muted mb-0" th:text="${demande.message}">Bonjour, j'aimerais prendre un cours particulier...</p>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button th:if="${demande.statut == 'EN_ATTENTE'}"
+                                                class="btn btn-sm btn-success"
+                                                th:data-id="${demande.id}"
+                                                onclick="accepterDemande(this)">
+                                            <i class="bi bi-check"></i> Accepter
+                                        </button>
+                                        <button th:if="${demande.statut == 'EN_ATTENTE'}"
+                                                class="btn btn-sm btn-danger"
+                                                th:data-id="${demande.id}"
+                                                onclick="refuserDemande(this)">
+                                            <i class="bi bi-x"></i> Refuser
+                                        </button>
+                                        <a th:href="@{'/prestataire/messages?clientId=' + ${demande.client.id}}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-chat"></i> Contacter
+                                        </a>
+                                        <button th:if="${demande.statut == 'CONFIRME'}"
+                                                class="btn btn-sm btn-info"
+                                                th:data-id="${demande.id}"
+                                                onclick="marquerTermine(this)">
+                                            <i class="bi bi-check-circle"></i> Terminer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${demandes.empty}" class="text-center py-5">
+                        <i class="bi bi-envelope display-1 text-muted"></i>
+                        <h4 class="mt-3 text-muted">Aucune demande trouvée</h4>
+                        <p class="text-muted">Vous n'avez pas encore reçu de demandes de service.</p>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${!demandes.empty}" class="d-flex justify-content-center mt-4">
+                    <nav>
+                        <ul class="pagination">
+                            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{'/prestataire/demandes?page=' + ${currentPage - 1}}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                class="page-item"
+                                th:classappend="${i == currentPage ? 'active' : ''}">
+                                <a class="page-link" th:href="@{'/prestataire/demandes?page=' + ${i}}" th:text="${i + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                                <a class="page-link" th:href="@{'/prestataire/demandes?page=' + ${currentPage + 1}}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- CSRF Token -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+            // Gestion des demandes
+            window.accepterDemande = function(button) {
+                const demandeId = button.getAttribute('data-id');
+                if (confirm('Êtes-vous sûr de vouloir accepter cette demande ?')) {
+                    fetch('/api/prestataire/demandes/' + demandeId + '/accepter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            location.reload();
+                        } else {
+                            alert('Erreur lors de l\'acceptation de la demande');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Erreur lors de l\'acceptation de la demande');
+                    });
+                }
+            };
+
+            window.refuserDemande = function(button) {
+                const demandeId = button.getAttribute('data-id');
+                const reason = prompt('Raison du refus (optionnel):');
+                if (confirm('Êtes-vous sûr de vouloir refuser cette demande ?')) {
+                    fetch('/api/prestataire/demandes/' + demandeId + '/refuser', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        },
+                        body: JSON.stringify({ reason: reason })
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            location.reload();
+                        } else {
+                            alert('Erreur lors du refus de la demande');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Erreur lors du refus de la demande');
+                    });
+                }
+            };
+
+            window.marquerTermine = function(button) {
+                const demandeId = button.getAttribute('data-id');
+                if (confirm('Marquer cette demande comme terminée ?')) {
+                    fetch('/api/prestataire/demandes/' + demandeId + '/terminer', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            location.reload();
+                        } else {
+                            alert('Erreur lors de la finalisation');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Erreur lors de la finalisation');
+                    });
+                }
+            };
+
+            // Filtrage
+            window.filterDemandes = function() {
+                const statusFilter = document.getElementById('statusFilter').value;
+                const dateFilter = document.getElementById('dateFilter').value;
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+                const demandes = document.querySelectorAll('.demande-card');
+                demandes.forEach(demande => {
+                    let show = true;
+
+                    // Filtre par statut
+                    if (statusFilter) {
+                        const status = demande.querySelector('.status-badge').textContent.trim();
+                        if (status !== statusFilter.replace('_', ' ')) {
+                            show = false;
+                        }
+                    }
+
+                    // Filtre par recherche
+                    if (searchTerm) {
+                        const clientName = demande.querySelector('h6').textContent.toLowerCase();
+                        const serviceName = demande.querySelector('.text-primary').textContent.toLowerCase();
+                        if (!clientName.includes(searchTerm) && !serviceName.includes(searchTerm)) {
+                            show = false;
+                        }
+                    }
+
+                    demande.style.display = show ? 'block' : 'none';
+                });
+            };

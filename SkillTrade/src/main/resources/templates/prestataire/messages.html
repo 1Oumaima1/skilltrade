@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Prestataire SkillTrade</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/templates/prestataire/style.css}">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .conversation-list {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .conversation-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .conversation-item:hover,
+        .conversation-item.active {
+            background-color: rgba(151, 119, 204, 0.05);
+        }
+
+        .conversation-item:last-child {
+            border-bottom: none;
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .message-thread {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .message-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 70%;
+        }
+
+        .message-sent {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-received {
+            background: #f8f9fa;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-input {
+            border-top: 1px solid #f0f0f0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .unread-badge {
+            background-color: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h4 class="fw-bold" th:text="${user.nomComplet}">Nom Prestataire</h4>
+                        <p class="text-white-50">Prestataire</p>
+                    </div>
+
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/profil}">
+                                <i class="bi bi-person-circle"></i> Mon profil
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/services}">
+                                <i class="bi bi-briefcase"></i> Mes services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/demandes}">
+                                <i class="bi bi-envelope"></i> Demandes
+                                <span class="badge bg-danger ms-2" th:text="${demandesEnAttente}">3</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/calendrier}">
+                                <i class="bi bi-calendar"></i> Calendrier
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/prestataire/messages}">
+                                <i class="bi bi-chat"></i> Messages
+                                <span class="badge bg-danger ms-2" th:text="${messagesNonLus}">5</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/avis}">
+                                <i class="bi bi-star"></i> Avis clients
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/prestataire/paiements}">
+                                <i class="bi bi-credit-card"></i> Paiements
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold">Messages</h1>
+                        <p class="text-muted">Communiquez avec vos clients</p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-3" th:text="${conversationsActives + ' conversations'}">12 conversations</span>
+                        <span class="badge bg-warning" th:text="${messagesNonLus + ' non lus'}">5 non lus</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Conversations List -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="conversation-list">
+                            <h5 class="mb-4">Conversations</h5>
+                            <div id="conversationsList">
+                                <div th:each="conversation : ${conversations}" class="conversation-item"
+                                     th:classappend="${conversation.id == selectedConversationId ? 'active' : ''}"
+                                     th:data-id="${conversation.id}"
+                                     onclick="selectConversation(this)">
+                                    <div class="d-flex align-items-start">
+                                        <div class="client-avatar" th:text="${conversation.client.initiales}">JD</div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                                <h6 class="fw-bold mb-0" th:text="${conversation.client.nomComplet}">Jean Dupont</h6>
+                                                <small class="text-muted" th:text="${#temporals.format(conversation.dernierMessage.dateEnvoi, 'dd/MM')}">24/03</small>
+                                            </div>
+                                            <p class="mb-1 text-muted small" th:text="${conversation.service.titre}">Cours de Python</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted" th:text="${conversation.dernierMessage.contenu.substring(0, 30) + (conversation.dernierMessage.contenu.length() > 30 ? '...' : '')}">Dernier message...</small>
+                                                <span th:if="${conversation.messagesNonLus > 0}" class="unread-badge" th:text="${conversation.messagesNonLus}">3</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div th:if="${conversations.empty}" class="text-center py-4">
+                                <i class="bi bi-chat display-1 text-muted"></i>
+                                <p class="mt-3 text-muted">Aucune conversation pour le moment</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Thread -->
+                    <div class="col-lg-8 mb-4">
+                        <div th:if="${selectedConversation}" class="message-thread">
+                            <!-- Conversation Header -->
+                            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                                <div class="d-flex align-items-center">
+                                    <div class="client-avatar me-3" th:text="${selectedConversation.client.initiales}">JD</div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0" th:text="${selectedConversation.client.nomComplet}">Jean Dupont</h6>
+                                        <small class="text-muted" th:text="${selectedConversation.service.titre}">Cours de Python</small>
+                                    </div>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="viewClientProfile()">
+                                        <i class="bi bi-person"></i> Profil
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="viewBooking()">
+                                        <i class="bi bi-calendar"></i> Réservation
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Messages -->
+                            <div class="message-list" id="messageList">
+                                <div th:each="message : ${selectedConversation.messages}" class="message-item"
+                                     th:classappend="${message.expediteur.id == prestataire.id ? 'message-sent' : 'message-received'}">
+                                    <div th:text="${message.contenu}">Contenu du message</div>
+                                    <small class="d-block mt-1 opacity-75" th:text="${#temporals.format(message.dateEnvoi, 'dd/MM/yyyy HH:mm')}">24/03/2024 14:30</small>
+                                </div>
+                            </div>
+
+                            <!-- Message Input -->
+                            <div class="message-input">
+                                <form id="messageForm" onsubmit="sendMessage(event)">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="messageInput" placeholder="Tapez votre message..." required>
+                                        <button class="btn btn-primary-custom" type="submit">
+                                            <i class="bi bi-send"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div th:if="${!selectedConversation}" class="message-thread d-flex align-items-center justify-content-center">
+                            <div class="text-center">
+                                <i class="bi bi-chat-dots display-1 text-muted"></i>
+                                <h5 class="mt-3 text-muted">Sélectionnez une conversation</h5>
+                                <p class="text-muted">Choisissez une conversation dans la liste pour commencer à discuter</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- CSRF Token -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedConversationId = null;
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-scroll to bottom of messages
+            scrollToBottom();
+
+            // Refresh messages every 30 seconds
+            setInterval(refreshMessages, 30000);
+        });
+
+        function selectConversation(element) {
+            const conversationId = element.getAttribute('data-id');
+
+            // Update active state
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            selectedConversationId = conversationId;
+
+            // Load conversation messages
+            fetch('/api/prestataire/messages/conversation/' + conversationId, {
+                headers: {
+                    [csrfHeader]: csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                updateMessageThread(data);
+            })
+            .catch(error => console.error('Erreur:', error));
+        }
+
+        function updateMessageThread(conversation) {
+            const threadContainer = document.querySelector('.message-thread');
+            const messageList = document.getElementById('messageList');
+
+            // Update header
+            const header = threadContainer.querySelector('.d-flex.justify-content-between');
+            header.querySelector('.client-avatar').textContent = conversation.client.initiales;
+            header.querySelector('h6').textContent = conversation.client.nomComplet;
+            header.querySelector('small').textContent = conversation.service.titre;
+
+            // Update messages
+            messageList.innerHTML = '';
+            conversation.messages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message-item ' + (message.expediteur.id == /*[[${prestataire.id}]]*/ '1' ? 'message-sent' : 'message-received');
+                messageDiv.innerHTML = `
+                    <div>${message.contenu}</div>
+                    <small class="d-block mt-1 opacity-75">${new Date(message.dateEnvoi).toLocaleString('fr-FR')}</small>
+                `;
+                messageList.appendChild(messageDiv);
+            });
+
+            scrollToBottom();
+        }
+
+        function sendMessage(event) {
+            event.preventDefault();
+
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+
+            if (!message || !selectedConversationId) return;
+
+            fetch('/api/prestataire/messages/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
+                },
+                body: JSON.stringify({
+                    conversationId: selectedConversationId,
+                    contenu: message
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    messageInput.value = '';
+                    refreshMessages();
+                }
+            })
+            .catch(error => console.error('Erreur:', error));
+        }
+
+        function refreshMessages() {
+            if (selectedConversationId) {
+                fetch('/api/prestataire/messages/conversation/' + selectedConversationId, {
+                    headers: {
+                        [csrfHeader]: csrfToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    updateMessageThread(data);
+                })
+                .catch(error => console.error('Erreur:', error));
+            }
+
+            // Refresh conversations list
+            fetch('/api/prestataire/messages/conversations', {
+                headers: {
+                    [csrfHeader]: csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                updateConversationsList(data);
+            })
+            .catch(error => console.error('Erreur:', error));
+        }
+
+        function updateConversationsList(conversations) {
+            const listContainer = document.getElementById('conversationsList');
+            listContainer.innerHTML = '';
+
+            conversations.forEach(conversation => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'conversation-item' + (conversation.id == selectedConversationId ? ' active' : '');
+                itemDiv.setAttribute('data-id', conversation.id);
+                itemDiv.onclick = () => selectConversation(itemDiv);
+
+                itemDiv.innerHTML = `
+                    <div class="d-flex align-items-start">
+                        <div class="client-avatar">${conversation.client.initiales}</div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="fw-bold mb-0">${conversation.client.nomComplet}</h6>
+                                <small class="text-muted">${new Date(conversation.dernierMessage.dateEnvoi).toLocaleDateString('fr-FR')}</small>
+                            </div>
+                            <p class="mb-1 text-muted small">${conversation.service.titre}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">${conversation.dernierMessage.contenu.substring(0, 30)}${conversation.dernierMessage.contenu.length > 30 ? '...' : ''}</small>
+                                ${conversation.messagesNonLus > 0 ? `<span class="unread-badge">${conversation.messagesNonLus}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                listContainer.appendChild(itemDiv);
+            });
+        }
+
+        function scrollToBottom() {
+            const messageList = document.getElementById('messageList');
+            if (messageList) {
+                messageList.scrollTop = messageList.scrollHeight;
+            }
+        }
+
+        function viewClientProfile() {
+            if (selectedConversationId) {
+                window.location.href = '/prestataire/client/' + selectedConversationId;
+            }
+        }
+
+        function viewBooking() {
+            if (selectedConversationId) {
+                window.location.href = '/prestataire/booking/' + selectedConversationId;
+            }
+        }
+    </script>
+</body>
+</html>

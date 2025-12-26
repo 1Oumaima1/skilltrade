@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+<head>
+    <title>Avis clients</title>
+    <style>
+        .rating-summary {
+            background: linear-gradient(135deg, #8B0000, #6B0000);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(139, 0, 0, 0.2);
+        }
+
+        .rating-summary .rating-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .rating-summary .rating-text {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .review-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .review-header {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B0000, #6B0000);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .rating-stars {
+            font-size: 1.2rem;
+        }
+
+        .review-content {
+            padding: 25px;
+        }
+
+        .review-comment {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .review-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .service-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .rating-breakdown {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .rating-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .rating-bar-fill {
+            height: 100%;
+            background: #ffc107;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="page-header">
+            <div class="container text-center">
+                <h1 class="display-5 mb-3">
+                    <i class="bi bi-star-fill"></i> Avis clients
+                </h1>
+                <p class="lead opacity-90">Consultez les retours de vos clients sur vos services</p>
+            </div>
+        </div>
+        
+        <div class="container my-5">
+
+            <!-- Rating Summary -->
+            <div th:if="${reviews != null and !reviews.isEmpty()}" class="rating-summary">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="rating-number" th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4.5</div>
+                        <div class="rating-text">
+                            <div class="mb-2">
+                                <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                   th:class="${i <= averageRating ? 'bi bi-star-fill' : 'bi bi-star'}"
+                                   class="text-warning"></i>
+                            </div>
+                            <span th:text="${reviews.size()} + ' avis reçus'">12 avis reçus</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="rating-breakdown">
+                            <h6 class="mb-3">Répartition des notes</h6>
+                            <div th:each="rating : ${ratingDistribution}" class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div>
+                                        <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                           th:class="${i <= rating.stars ? 'bi bi-star-fill' : 'bi bi-star'}"
+                                           class="text-warning"></i>
+                                        <span class="ms-2" th:text="${rating.stars} + ' étoiles'">5 étoiles</span>
+                                    </div>
+                                    <span class="fw-bold" th:text="${rating.count}">8</span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" 
+                                         th:style="'width: ' + ${reviews.size() > 0 ? (rating.count * 100 / reviews.size()) : 0} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${reviews == null or reviews.isEmpty()}" class="empty-state">
+                <i class="bi bi-chat-square-quote"></i>
+                <h4>Pas encore d'avis</h4>
+                <p>Vous n'avez pas encore reçu d'avis de vos clients. Continuez à fournir d'excellents services !</p>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="row">
+                <div th:each="review : ${reviews}" class="col-md-6 mb-4">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="client-avatar">
+                                        <span th:text="${#strings.substring(review.client.nomComplet, 0, 1)}">A</span>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold" th:text="${review.client.nomComplet}">Client Name</h6>
+                                        <small class="text-muted">
+                                            <span th:if="${review.createdAt != null}"
+                                                  th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="rating-stars text-warning">
+                                    <i th:each="i : ${#numbers.sequence(1, 5)}"
+                                       th:class="${i <= review.rating ? 'bi bi-star-fill' : 'bi bi-star'}"></i>
+                                    <small class="ms-1 fw-bold" th:text="${review.rating}">5</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            <div class="service-badge mb-3" th:text="${review.service != null ? review.service.title : 'Service'}">Service Name</div>
+                            <p class="review-comment" th:text="${review.comment}">Commentaire du client...</p>
+                            <div class="review-meta">
+                                <small>
+                                    <i class="bi bi-calendar-event"></i>
+                                    <span th:if="${review.createdAt != null}"
+                                          th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy à HH:mm')}">Date</span>
+                                </small>
+                                <small>
+                                    <i class="bi bi-check-circle-fill text-success"></i> Vérifié
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

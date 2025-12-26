@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord Admin - SkillTrade Maroc</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #5D44F8;
+            --secondary-color: #5D44F8;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h6 {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-card h2 {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        .stat-card .trend {
+            font-size: 0.85rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        
+        .trend-up {
+            background-color: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+        
+        .trend-down {
+            background-color: rgba(247, 37, 133, 0.2);
+            color: #f72585;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .table-card h5 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .report-item {
+            padding: 15px;
+            border-left: 4px solid var(--warning-color);
+            background-color: rgba(247, 37, 133, 0.05);
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .service-activity {
+            background: linear-gradient(135deg, #9777cc, #9777cc);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            height: 100%;
+        }
+        
+        .badge-admin {
+            background-color: #f72585;
+        }
+        
+        .badge-prestataire {
+            background-color: #4cc9f0;
+        }
+        
+        .badge-client {
+            background-color: #7209b7;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">SkillTrade</h3>
+                        <p class="text-white-50">Administration</p>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/admin/dashboard}">
+                                <i class="bi bi-speedometer2"></i> Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/users}">
+                                <i class="bi bi-people"></i> Utilisateurs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/services}">
+                                <i class="bi bi-briefcase"></i> Services
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/categories}">
+                                <i class="bi bi-tags"></i> Catégories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/transactions}">
+                                <i class="bi bi-credit-card"></i> Transactions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/reports}">
+                                <i class="bi bi-flag"></i> Signalements
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/admin/settings}">
+                                <i class="bi bi-gear"></i> Paramètres
+                            </a>
+                        </li>
+                        <li class="nav-item mt-5">
+                            <a class="nav-link text-warning" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 fw-bold text-dark">Administration SkillTrade</h1>
+                        <p class="text-muted">Gérez la plateforme et surveillez les activités</p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">Admin</span>
+                        <div class="user-avatar">A</div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6>Utilisateurs totaux</h6>
+                            <h2 th:text="${stats.totalUsers}">5</h2>
+                            <div class="d-flex justify-content-between mt-3">
+                                <div>
+                                    <span class="badge bg-light text-dark me-2">Prestataires</span>
+                                    <span class="badge bg-light text-dark">Clients</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6>Services actifs</h6>
+                            <h2 th:text="${stats.totalServices}">6</h2>
+                            <div class="mt-3">
+                                <span class="trend trend-up">+12% cette semaine</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6>Revenus totaux</h6>
+                            <h2 th:text="${stats.totalRevenue + ' DH'}">200 DH</h2>
+                            <div class="mt-3">
+                                <span class="trend trend-up">+18% ce mois</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card">
+                            <h6>Signalements</h6>
+                            <h2>3</h2>
+                            <div class="mt-3">
+                                <span class="trend trend-down">En attente</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Left Column: Users Table -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="table-card">
+                            <h5>Gestion des utilisateurs</h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Utilisateur</th>
+                                            <th>Email</th>
+                                            <th>Rôle</th>
+                                            <th>Inscription</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="user : ${recentUsers}">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar" th:text="${user.initials}">YA</div>
+                                                    <div>
+                                                        <strong th:text="${user.fullName}">Youssef Alain</strong>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td th:text="${user.email}">youssef.alain@example.com</td>
+                                            <td>
+                                                <span class="badge" 
+                                                      th:classappend="${user.role == 'ADMIN' ? 'badge-admin' : 
+                                                                       user.role == 'PRESTATAIRE' ? 'badge-prestataire' : 
+                                                                       'badge-client'}"
+                                                      th:text="${user.role}">
+                                                    Prestataire
+                                                </span>
+                                            </td>
+                                            <td th:text="${user.registrationDate}">12/01/2024</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-warning ms-1">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-end mt-3">
+                                <a th:href="@{/admin/utilisateurs}" class="btn btn-primary">
+                                    Voir tous les utilisateurs <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Recent Reports -->
+                        <div class="table-card">
+                            <h5>Signalements récents</h5>
+                            <div th:each="report : ${recentReports}">
+                                <div class="report-item">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="fw-bold" th:text="${report.title}">Service frauduleux signalé</h6>
+                                        <small class="text-muted" th:text="${report.time}">il y a 2 heures</small>
+                                    </div>
+                                    <p class="mb-1" th:text="${report.description}">Un utilisateur a signalé un service suspect...</p>
+                                    <span class="badge bg-warning text-dark" th:text="${report.type}">Service</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Activity & Services -->
+                    <div class="col-lg-4 mb-4">
+                        <!-- Today's Activity -->
+                        <div class="table-card">
+                            <h5>Activité du jour</h5>
+                            
+                            <div class="service-activity mb-4">
+                                <h6 class="text-white-50">Services publiés aujourd'hui</h6>
+                                <h2 th:text="${servicesToday}">2</h2>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6>Nouveaux utilisateurs</h6>
+                                    <p class="mb-0" th:text="${newUsersToday + ' aujourd\'hui'}">1 aujourd'hui</p>
+                                </div>
+                                <div class="user-avatar bg-success">+</div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6>Commandes passées</h6>
+                                    <p class="mb-0" th:text="${ordersToday + ' aujourd\'hui'}">5 aujourd'hui</p>
+                                </div>
+                                <div class="user-avatar bg-info">
+                                    <i class="bi bi-cart"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6>Revenus du jour</h6>
+                                    <p class="mb-0 fw-bold" th:text="${revenueToday + ' DH'}">2,400 DH</p>
+                                </div>
+                                <div class="user-avatar bg-warning">
+                                    <i class="bi bi-currency-exchange"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="table-card">
+                            <h5>Actions rapides</h5>
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/admin/services/valider}" class="btn btn-outline-primary">
+                                    <i class="bi bi-check-circle me-2"></i> Valider des services
+                                </a>
+                                <a th:href="@{/admin/signalements}" class="btn btn-outline-warning">
+                                    <i class="bi bi-flag me-2"></i> Voir les signalements
+                                </a>
+                                <a th:href="@{/admin/transactions}" class="btn btn-outline-success">
+                                    <i class="bi bi-credit-card me-2"></i> Vérifier transactions
+                                </a>
+                                <a th:href="@{/admin/parametres}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-gear me-2"></i> Paramètres
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-5 pt-3 text-muted border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            &copy; 2024 SkillTrade Maroc. Tous droits réservés.
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <span class="me-3">Dernière mise à jour: <span th:text="${lastUpdate}">Aujourd'hui 14:30</span></span>
+                        </div>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Script pour le menu actif
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPage = window.location.pathname;
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Mise à jour de l'heure
+            function updateTime() {
+                const now = new Date();
+                document.querySelector('.last-update').textContent = 
+                    now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+            }
+            
+            // Mettre à jour toutes les minutes
+            setInterval(updateTime, 60000);
+            updateTime();
+        });
+    </script>
+</body>
+</html>

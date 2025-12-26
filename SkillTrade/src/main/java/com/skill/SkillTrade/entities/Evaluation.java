@@ -1,5 +1,7 @@
 package com.skill.SkillTrade.entities;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,59 +16,67 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class Evaluation {
-	@Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    
-private Long id;
-private int etoile;
-private String commentaire;
-@ManyToOne
+    private Long id;
 
-private Service service;
+    @ManyToOne
+    private SkillService service;
 
-@ManyToOne
+    @ManyToOne
+    private Utilisateur client;
 
-private Utilisateur utilisateur;
+    private Integer rating;
+    private String comment;
 
-public Long getId() {
-	return id;
-}
+    private LocalDateTime createdAt;
 
-public void setId(Long id) {
-	this.id = id;
-}
+    // Getters and setters
+    public Long getId() {
+        return id;
+    }
 
-public int getEtoile() {
-	return etoile;
-}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-public void setEtoile(int etoile) {
-	this.etoile = etoile;
-}
+    public SkillService getService() {
+        return service;
+    }
 
-public String getCommentaire() {
-	return commentaire;
-}
+    public void setService(SkillService service) {
+        this.service = service;
+    }
 
-public void setCommentaire(String commentaire) {
-	this.commentaire = commentaire;
-}
+    public Utilisateur getClient() {
+        return client;
+    }
 
-public Service getService() {
-	return service;
-}
+    public void setClient(Utilisateur client) {
+        this.client = client;
+    }
 
-public void setService(Service service) {
-	this.service = service;
-}
+    public Integer getRating() {
+        return rating;
+    }
 
-public Utilisateur getUtilisateur() {
-	return utilisateur;
-}
+    public void setRating(Integer rating) {
+        this.rating = rating;
+    }
 
-public void setUtilisateur(Utilisateur utilisateur) {
-	this.utilisateur = utilisateur;
-}
+    public String getComment() {
+        return comment;
+    }
 
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }
